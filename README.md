@@ -27,31 +27,29 @@ open iosApp/iosApp.xcodeproj                       # iOS sample app (Apple Silic
 
 ### Adding Maradona to Your Build
 
-> **Release status:** Maradona is prepared for its initial `0.1.0` Maven Central release under `dev.sebastiano.maradona` (see [`docs/publishing.md`](docs/publishing.md)). Once `v0.1.0` is published to Maven Central:
+Maradona [`0.1.0`](https://github.com/rock3r/maradona/releases/tag/v0.1.0) is published on [Maven Central (`dev.sebastiano.maradona`)](https://repo1.maven.org/maven2/dev/sebastiano/maradona/):
 
 ```kotlin
+// settings.gradle.kts or build.gradle.kts
+repositories {
+    mavenCentral()
+    google()
+}
+
 // build.gradle.kts (commonMain or platform source set)
 dependencies {
+    // Core parser, 23 layout engines, MaradonaDiagram & MaradonaSvgExporter (Desktop JDK 25+, Android minSdk 24, iOS arm64 / simulatorArm64)
     implementation("dev.sebastiano.maradona:maradona:0.1.0")
+
     // Optional: live MaterialTheme connector (Desktop, Android, iOS)
     implementation("dev.sebastiano.maradona:maradona-material3:0.1.0")
-    // Optional: live JetBrains Jewel connector (Desktop JVM / JDK 25+ only)
+
+    // Optional: live JetBrains Jewel theme connector & Jewel Markdown Mermaid extension (Desktop JVM / JDK 25+ only)
     implementation("dev.sebastiano.maradona:maradona-jewel:0.1.0")
 }
 ```
 
-Until `v0.1.0` is promoted on Maven Central (or when developing against a local checkout), consume Maradona via a Gradle composite build (`includeBuild`):
-
-```kotlin
-// settings.gradle.kts
-includeBuild("../maradona") {
-    dependencySubstitution {
-        substitute(module("dev.sebastiano.maradona:maradona")).using(project(":maradona"))
-        substitute(module("dev.sebastiano.maradona:maradona-material3")).using(project(":maradona-material3"))
-        substitute(module("dev.sebastiano.maradona:maradona-jewel")).using(project(":maradona-jewel"))
-    }
-}
-```
+> **Note for `:maradona-jewel` consumers:** JetBrains Jewel `0.41.0-262.*` artifacts are hosted in the JetBrains IntelliJ repository (`maven("https://www.jetbrains.com/intellij-repository/releases")` and `maven("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies/")`); include those repositories alongside `mavenCentral()` when adding `dev.sebastiano.maradona:maradona-jewel:0.1.0`.
 
 ---
 
@@ -244,7 +242,7 @@ All library code lives in `commonMain` across three layers:
 
 ## Maturity, Performance & Known Limitations
 
-- **Pre-release status & binary/API compatibility:** Maradona is prepared for its initial `0.1.0` Maven Central release. All three published modules (`:maradona`, `:maradona-material3`, `:maradona-jewel`) track binary and source compatibility across JVM, Android, and iOS KLib targets via Kotlin's built-in `abiValidation()` baselines (`./gradlew checkKotlinAbi`) and automated API-design/boundary lint (`./gradlew verifyApiDesign`), both enforced in CI and release workflows. Published `-sources.jar` artifacts carry complete KDoc for IDE quick-documentation; `-javadoc.jar` is an intentional `JavadocJar.Empty()` placeholder for Sonatype Central validation rather than generated Dokka HTML.
+- **Release status & binary/API compatibility (`0.1.0` on Maven Central):** Maradona [`0.1.0`](https://github.com/rock3r/maradona/releases/tag/v0.1.0) is published on [Maven Central](https://repo1.maven.org/maven2/dev/sebastiano/maradona/). While pre-`1.0`, all three published modules (`:maradona`, `:maradona-material3`, `:maradona-jewel`) track binary and source compatibility across JVM, Android, and iOS KLib targets via Kotlin's built-in `abiValidation()` baselines (`./gradlew checkKotlinAbi`) and automated API-design/boundary lint (`./gradlew verifyApiDesign`), both enforced in CI and release workflows. Published `-sources.jar` artifacts carry complete KDoc for IDE quick-documentation; `-javadoc.jar` is an intentional `JavadocJar.Empty()` placeholder for Sonatype Central validation rather than generated Dokka HTML.
 - **Structural vs. pixel parity with `mermaid.js`:** Flowchart layout ports Dagre's ranking, crossing reduction, and Brandes–Köpf coordinate assignment (`<= 5%` node size and `<= 2%` centre tolerance against `mermaid.js`), while the other 22 families use independent pure-Kotlin layout engines. Renders are structurally faithful and verified across 71 fixtures on Desktop, Android, and iOS, not pixel-identical to Chromium `mermaid.js`.
 - **Large diagram scalability:** Inputs are capped at `50,000` characters, `5,000` nodes, and `5,000` edges. When zoomed in (`viewportCullingEnabled = true`, the default), Maradona lazily composes only on-screen nodes/labels and culls off-screen underlay elements across all 23 diagram families while keeping cross-viewport edges and off-screen accessibility actions intact (~2.6 ms/frame when panning a 400-node graph). When zoomed out so that thousands of nodes are simultaneously visible inside the viewport, layout and frame times remain CPU-bound.
 
