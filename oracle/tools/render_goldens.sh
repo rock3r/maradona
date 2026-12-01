@@ -18,6 +18,33 @@ if [ ! -d node_modules/@mermaid-js ]; then
   pnpm install --frozen-lockfile
 fi
 
+# Puppeteer is mermaid-cli's peer, so its bin is not in this package's
+# node_modules/.bin and `pnpm exec puppeteer` fails. Resolve the installed CLI.
+puppeteer_cli() {
+  node <<'NODE'
+const path = require("path");
+const fs = require("fs");
+const { createRequire } = require("module");
+const mermaidDir = fs.realpathSync(path.join("node_modules", "@mermaid-js", "mermaid-cli"));
+const req = createRequire(path.join(mermaidDir, "package.json"));
+const puppeteerPkg = req.resolve("puppeteer/package.json");
+const bin = req(puppeteerPkg).bin;
+const rel = typeof bin === "string" ? bin : bin.puppeteer;
+process.stdout.write(path.resolve(path.dirname(puppeteerPkg), rel));
+NODE
+}
+
+install_puppeteer_chrome() {
+  local cli
+  cli=$(puppeteer_cli)
+  node "$cli" browsers install chrome
+}
+
+if [ "${1:-}" = "--install-chrome" ]; then
+  install_puppeteer_chrome
+  exit 0
+fi
+
 find_chrome() {
   if [ -n "${PUPPETEER_EXECUTABLE_PATH:-}" ] && [ -x "$PUPPETEER_EXECUTABLE_PATH" ]; then
     printf '%s\n' "$PUPPETEER_EXECUTABLE_PATH"
@@ -51,7 +78,8 @@ find_chrome() {
 CHROME=$(find_chrome) || {
   echo "oracle/tools uses system Chrome; puppeteer's install script is blocked (pnpm 10)." >&2
   echo "Install Google Chrome, set PUPPETEER_EXECUTABLE_PATH, or download Puppeteer's Chrome:" >&2
-  echo "  pnpm exec puppeteer browsers install chrome" >&2
+  echo "  $0 --install-chrome" >&2
+  echo "  # or from oracle/tools: pnpm run install-chrome" >&2
   echo "  export PUPPETEER_EXECUTABLE_PATH=<chrome path printed by that command>" >&2
   exit 1
 }

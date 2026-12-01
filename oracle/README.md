@@ -120,7 +120,9 @@ IL box on all five charts.
 #    puppeteer's install script is blocked, so `pnpm install` does not
 #    download Chromium; render_goldens.sh uses Chrome from
 #    puppeteer-config.json, PUPPETEER_EXECUTABLE_PATH, or a common path.
-#    If you have no system Chrome: `pnpm exec puppeteer browsers install chrome`
+#    If you have no system Chrome:
+#      oracle/tools/render_goldens.sh --install-chrome
+#      # or from oracle/tools: pnpm run install-chrome
 #    then export PUPPETEER_EXECUTABLE_PATH to the printed binary.
 oracle/tools/render_goldens.sh
 
