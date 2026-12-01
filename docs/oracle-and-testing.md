@@ -37,9 +37,12 @@ The `oracle/` suite compares Maradona's output against `mermaid.js` (`mmdc`) ref
 
 ### Running the Oracle Locally
 
+Regenerating mermaid.js goldens (`oracle/tools/render_goldens.sh`) uses **pnpm 10** in `oracle/tools/` (not npm) and **system Chrome**. `pnpm install` does not download Chromium: puppeteer's postinstall is blocked. See [`oracle/README.md`](../oracle/README.md).
+
 ```sh
 # 1. Render all 71 fixtures and layout dumps on Desktop
 ./gradlew :sample-desktop:desktopTest --tests "dev.maradona.sample.OracleGoldenTest.renderOracleCharts" --rerun-tasks
+
 
 # 2. Run Desktop visual and layout comparisons
 oracle/tools/.venv/bin/python oracle/tools/compare.py desktop
