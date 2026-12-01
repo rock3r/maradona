@@ -116,8 +116,14 @@ IL box on all five charts.
 
 ```sh
 # 1. Goldens (rarely; only when charts or the theme change on purpose).
-#    Uses system Chrome via puppeteer-config.json.
+#    Requires pnpm 10 (`corepack enable`) and system Chrome.
+#    puppeteer's install script is blocked, so `pnpm install` does not
+#    download Chromium; render_goldens.sh uses Chrome from
+#    puppeteer-config.json, PUPPETEER_EXECUTABLE_PATH, or a common path.
+#    If you have no system Chrome: `pnpm exec puppeteer browsers install chrome`
+#    then export PUPPETEER_EXECUTABLE_PATH to the printed binary.
 oracle/tools/render_goldens.sh
+
 
 # 2. Embed charts and golden sizes into the sample apps (needs Pillow):
 oracle/tools/.venv/bin/python oracle/tools/sync_charts.py
