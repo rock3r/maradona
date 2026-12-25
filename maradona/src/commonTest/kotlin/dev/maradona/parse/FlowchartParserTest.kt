@@ -286,4 +286,14 @@ class FlowchartParserTest {
             dotted.edges.map { Triple(it.from, it.to, it.label) },
         )
     }
+
+    @Test
+    fun plainAndThickArrowsWithSpacelessInlineLabel() {
+        val chart = FlowchartParser.parse("flowchart LR\n  A --text--> B ==bold==> C --x D --o E -- a - b --> F")
+        assertEquals(listOf("text", "bold", null, null, "a - b"), chart.edges.map { it.label })
+        assertEquals(
+            listOf(ArrowHead.Arrow, ArrowHead.Arrow, ArrowHead.Cross, ArrowHead.Circle, ArrowHead.Arrow),
+            chart.edges.map { it.endHead },
+        )
+    }
 }
