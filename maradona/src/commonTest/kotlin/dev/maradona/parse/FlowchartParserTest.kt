@@ -242,4 +242,48 @@ class FlowchartParserTest {
         assertEquals("Start", incoming.from)
         assertEquals("one", incoming.to)
     }
+
+    @Test
+    fun dottedArrowWithSpacelessInlineLabel() {
+        val chart = FlowchartParser.parse(
+            """
+            flowchart TD
+              A -.text.-> B
+              B -.err.-x C
+              C -.opt.-o D
+            """.trimIndent(),
+        )
+        assertEquals(3, chart.edges.size)
+        assertEquals(EdgeStroke.Dotted, chart.edges[0].stroke)
+        assertEquals("text", chart.edges[0].label)
+        assertEquals(ArrowHead.Arrow, chart.edges[0].endHead)
+        assertEquals(EdgeStroke.Dotted, chart.edges[1].stroke)
+        assertEquals("err", chart.edges[1].label)
+        assertEquals(ArrowHead.Cross, chart.edges[1].endHead)
+        assertEquals(EdgeStroke.Dotted, chart.edges[2].stroke)
+        assertEquals("opt", chart.edges[2].label)
+        assertEquals(ArrowHead.Circle, chart.edges[2].endHead)
+    }
+
+    @Test
+    fun chainedArrowsPreserveExistingBehaviorWithSpacelessFix() {
+        val solid = FlowchartParser.parse(
+            """
+            flowchart LR
+              A --> B --> C
+            """.trimIndent(),
+        )
+        assertEquals(listOf("A" to "B", "B" to "C"), solid.edges.map { it.from to it.to })
+
+        val dotted = FlowchartParser.parse(
+            """
+            flowchart LR
+              A -.first.-> B -.second.-> C
+            """.trimIndent(),
+        )
+        assertEquals(
+            listOf(Triple("A", "B", "first"), Triple("B", "C", "second")),
+            dotted.edges.map { Triple(it.from, it.to, it.label) },
+        )
+    }
 }

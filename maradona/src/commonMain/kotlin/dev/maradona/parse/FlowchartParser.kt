@@ -856,8 +856,8 @@ internal object EdgeReader {
         var label: String? = null
         var endHead = ArrowHead.None
 
-        // Inline text label: "-- text -->", "-. text .->", "== text ==>"
-        if (openEnded && pos < s.length && s[pos].isWhitespace()) {
+        // Inline text label: "-- text -->", "-. text .->", "-.text.->", "== text ==>"
+        if (openEnded && pos < s.length && (stroke == EdgeStroke.Dotted || s[pos] !in ">xo")) {
             val closers = when (stroke) {
                 EdgeStroke.Dotted -> listOf(".->", ".-x", ".-o", ".-")
                 EdgeStroke.Thick -> listOf("==>", "==x", "==o", "===")
@@ -866,7 +866,7 @@ internal object EdgeReader {
             var bestAt = -1
             var bestCloser = ""
             for (closer in closers) {
-                val at = s.indexOf(" $closer", pos)
+                val at = s.indexOf(closer, pos)
                 if (at >= 0 && (bestAt < 0 || at < bestAt)) { bestAt = at; bestCloser = closer }
             }
             if (bestAt > pos) {
@@ -874,7 +874,7 @@ internal object EdgeReader {
                 if (text.isNotEmpty()) {
                     label = NodeRefReader.cleanLabel(text)
                     endHead = headOf(bestCloser.last())
-                    pos = bestAt + 1 + bestCloser.length
+                    pos = bestAt + bestCloser.length
                     return withPipeLabel(s, pos, stroke, startHead, endHead, label, edgeId)
                 }
             }
