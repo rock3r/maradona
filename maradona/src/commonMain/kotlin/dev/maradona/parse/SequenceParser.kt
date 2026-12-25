@@ -126,13 +126,6 @@ object SequenceParser {
         return out
     }
 
-    private fun isEntitySemicolon(line: String, semiIdx: Int): Boolean {
-        var j = semiIdx - 1
-        while (j >= 0 && line[j].isLetterOrDigit()) j--
-        if (j < 0 || j == semiIdx - 1) return false
-        return line[j] == '&' || line[j] == '#'
-    }
-
     private fun stripComment(line: String): String {
         var inQuote = false
         var i = 0

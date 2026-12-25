@@ -214,4 +214,19 @@ class StateParserTest {
         assertEquals("#ff0000", leadingBlankFm.state("A")?.style?.fill)
         assertEquals("#ffffff", leadingBlankFm.state("B")?.style?.textColor)
     }
+
+    @Test
+    fun decodesEntitiesInLabelsOnce() {
+        val diagram = StateParser.parse(
+            """
+            stateDiagram-v2
+              state "Idle #quot;Ready#quot; &lt;1&gt;" as a
+              b : Work #35;quot#59; done
+              a --> b : go #35;1
+            """.trimIndent(),
+        )
+        assertEquals("Idle \"Ready\" <1>", diagram.states.first { it.id == "a" }.label)
+        assertEquals(listOf("Work #quot; done"), diagram.states.first { it.id == "b" }.descriptions)
+        assertEquals("go #1", diagram.transitions.single().label)
+    }
 }
