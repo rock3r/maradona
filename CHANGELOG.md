@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- State diagram labels, descriptions and transition labels decode `#quot;`, `#35;` and the HTML entities, as flowchart labels do, and a semicolon that ends an entity no longer ends the statement.
+- An entity is decoded once: `#38;lt;` is the text `&lt;`, not `<`.
+
 ## [0.1.0] - 2026-10-26
 
 First public release of Maradona (`dev.sebastiano.maradona`).

@@ -666,20 +666,12 @@ internal object NodeRefReader {
         }
         text = transformOutsideImgTags(text) { segment ->
             val escapedTagGuard = "&\u200Blt;"
-            segment
-                .replace(
+            decodeMermaidEntities(
+                segment.replace(
                     Regex("""(?i)(?:&lt;|#lt;|&?#0*60;)(?=\s*/?\s*(?:b|strong|i|em|br|u|ins|s|del|strike|sub|sup|code|img)\b)"""),
                     escapedTagGuard,
-                )
-                .replace("&quot;", "\"").replace("#quot;", "\"")
-                .replace("&#39;", "'").replace("&apos;", "'")
-                .replace("&lt;", "<").replace("#lt;", "<")
-                .replace("&gt;", ">").replace("#gt;", ">")
-                .replace("&amp;", "&").replace("#amp;", "&")
-                .replace(Regex("&?#(\\d{1,5});")) { m ->
-                    val code = m.groupValues[1].toIntOrNull()
-                    if (code != null && code in 32..0xFFFF) code.toChar().toString() else m.value
-                }
+                ),
+            )
         }
         return text.trim()
     }
@@ -927,4 +919,26 @@ internal object EdgeReader {
         'o' -> ArrowHead.Circle
         else -> ArrowHead.None
     }
+}
+
+private val MERMAID_ENTITY = Regex("""[&#](quot|apos|lt|gt|amp);|&?#(\d{1,5});""")
+
+/** Replaces Mermaid's `#quot;` and `#35;`, and HTML's `&quot;` and `&#35;`, each once: what one decodes to is text. */
+internal fun decodeMermaidEntities(text: String): String = text.replace(MERMAID_ENTITY) { match ->
+    when (match.groupValues[1]) {
+        "quot" -> "\""
+        "apos" -> "'"
+        "lt" -> "<"
+        "gt" -> ">"
+        "amp" -> "&"
+        else -> match.groupValues[2].toInt().takeIf { it in 32..0xFFFF }?.toChar()?.toString() ?: match.value
+    }
+}
+
+/** Whether the semicolon at [semiIdx] ends an entity such as `#35;`, not a statement. */
+internal fun isEntitySemicolon(line: String, semiIdx: Int): Boolean {
+    var j = semiIdx - 1
+    while (j >= 0 && line[j].isLetterOrDigit()) j--
+    if (j < 0 || j == semiIdx - 1) return false
+    return line[j] == '&' || line[j] == '#'
 }

@@ -470,7 +470,7 @@ object StateParser {
                         val st = ensureState(rawState, isDeclaration = true)
                         if (desc.isNotEmpty()) {
                             // Check for stereotype in description like `StateId : <<choice>>`
-                            val stereo = parseStereotypeKind(desc)
+                            val stereo = parseStereotypeKind(line.substring(colonAt + 1).trim())
                             if (stereo != null && st.descriptions.isEmpty()) {
                                 st.kind = stereo
                             } else {
@@ -832,7 +832,7 @@ object StateParser {
                 i++
                 continue
             }
-            if (!inQuotes && c == ';') {
+            if (!inQuotes && c == ';' && !isEntitySemicolon(line, i)) {
                 out += sb.toString()
                 sb.setLength(0)
                 i++
@@ -854,7 +854,7 @@ object StateParser {
     }
 
     private fun normalizeText(s: String): String =
-        s.replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n")
+        decodeMermaidEntities(s.replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n"))
 
     private fun parseNodeStyle(spec: String): NodeStyle {
         var fill: String? = null
