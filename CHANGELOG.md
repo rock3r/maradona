@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `macosArm64` target for `maradona` and `maradona-material3`.
+
 ## [0.1.0] - 2026-10-26
 
 First public release of Maradona (`dev.sebastiano.maradona`).
